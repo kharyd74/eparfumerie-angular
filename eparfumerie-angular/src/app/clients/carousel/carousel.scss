@@ -1,0 +1,130 @@
+:host {
+  display: block;
+  font-family: 'Poppins', sans-serif;
+}
+
+.carousel-container {
+  max-width: 1200px;
+  margin: 50px auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.carousel-item img {
+  object-fit: cover;
+  height: 500px;
+  width: 100%;
+  transition: transform 0.5s ease;
+}
+
+.carousel-item.active img {
+  transform: scale(1.05);
+}
+
+.carousel-caption {
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 10px;
+  padding: 20px;
+  transform: translateY(20px);
+  opacity: 0;
+  transition: all 0.5s ease;
+  text-align: center;
+
+  h5 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+
+  p {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    color: #fff;
+  }
+
+  .btn {
+    background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+    border: none;
+    padding: 10px 20px;
+    font-weight: 600;
+    color: #fff;
+    text-decoration: none;
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
+}
+
+.carousel-item.active .carousel-caption {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.carousel-control-prev,
+.carousel-control-next {
+  width: 5%;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 10px;
+  transition: background 0.3s ease;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.6);
+  }
+}
+
+.carousel-indicators {
+  bottom: -50px;
+
+  button {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 2px solid #ff6b6b;
+    margin: 0 5px;
+    opacity: 0.5;
+    transition: opacity 0.3s ease;
+
+    &.active {
+      background-color: #ff6b6b;
+      opacity: 1;
+    }
+  }
+}
+
+.progress-bar-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.progress-bar {
+  width: 0;
+  height: 100%;
+  background: #ff6b6b;
+  transition: width linear;
+}
+
+@media (max-width: 768px) {
+  .carousel-item img {
+    height: 300px;
+  }
+
+  .carousel-caption {
+    h5 {
+      font-size: 1.5rem;
+    }
+
+    p {
+      font-size: 1rem;
+    }
+  }
+}

@@ -1,0 +1,164 @@
+
+<div class="container py-4">
+  <h2 class="mb-4 fw-bold text-primary">📦 Gestion des commandes</h2>
+
+  <!-- Alertes -->
+  <div *ngIf="loading" class="alert alert-info">Chargement...</div>
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+  <!-- Vue liste -->
+  <div *ngIf="mode === 'list' && !loading">
+    <!-- Filtres -->
+    <div class="card mb-4 shadow-sm p-3">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="clientFilter" class="form-label">Client</label>
+          <input id="clientFilter" type="text" [(ngModel)]="filters.client" class="form-control"
+                 (input)="applyFilters()" placeholder="Filtrer par client" />
+        </div>
+        <div class="col-md-3">
+          <label for="dateFilter" class="form-label">Date</label>
+          <input id="dateFilter" type="date" [(ngModel)]="filters.date" class="form-control" (change)="applyFilters()" />
+        </div>
+        <div class="col-md-3">
+          <label for="statusFilter" class="form-label">Statut</label>
+          <select id="statusFilter" [(ngModel)]="filters.statut" class="form-select" (change)="applyFilters()">
+            <option value="">Tous</option>
+            <option value="en_attente">En attente</option>
+            <option value="livrée">Livrée</option>
+            <option value="annulee">Annulée</option>
+            <option value="validee">Validée</option>
+          </select>
+        </div>
+        <div class="col-md-2 text-end">
+          <button class="btn btn-secondary w-100" (click)="resetFilters()">Réinitialiser</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boutons export et ajout -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="btn-group">
+        <button class="btn btn-outline-success" (click)="exportToExcel()">📊 Excel</button>
+        <button class="btn btn-outline-primary" (click)="exportToPDF()">🧾 PDF</button>
+      </div>
+      <button class="btn btn-primary" (click)="startCreate()">+ Nouvelle commande</button>
+    </div>
+
+    <!-- Tableau des commandes -->
+    <div class="table-responsive shadow-sm rounded">
+      <table class="table table-striped align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>ID</th>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Paiement</th>
+            <th>Livraison</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let cmd of filteredCommandes">
+            <tr (click)="toggleLineItems(cmd.id)" style="cursor: pointer;">
+              <td>{{ cmd.id }}</td>
+              <td>{{ cmd.user?.name || cmd.client || cmd.user_id }}</td>
+              <td>{{ cmd.date_commande | date: 'shortDate' }}</td>
+              <td>{{ cmd.total | number: '1.2-2' }} XOF</td>
+              <td>
+                <span class="badge" [ngClass]="{
+                  'bg-secondary': cmd.statut === 'en attente',
+                  'bg-success': cmd.statut === 'livrée' || cmd.statut === 'validee',
+                  'bg-danger': cmd.statut === 'annulee',
+                  'bg-primary': cmd.statut === 'livree'
+                }">
+                  {{ cmd.statut }}
+                </span>
+              </td>
+              <td>{{ cmd.paiement_statut }}</td>
+              <td>{{ cmd.adresse_livraison }}</td>
+              <td>
+                <div class="btn-group btn-group-sm" role="group">
+                  <button class="btn btn-warning" (click)="selectCommande(cmd); $event.stopPropagation()" title="Modifier">✏️</button>
+                  <button class="btn btn-danger" (click)="deleteCommande(cmd.id); $event.stopPropagation()" title="Supprimer">🗑️</button>
+                  <button *ngIf="cmd.statut === 'en attente'" class="btn btn-success" (click)="validateCommande(cmd); $event.stopPropagation()" title="Valider">✔️</button>
+                  <button class="btn btn-primary" (click)="printCommande(cmd); $event.stopPropagation()" title="Imprimer">🖨️</button>
+                </div>
+              </td>
+            </tr>
+            <!-- Nested table for line items -->
+            <tr *ngIf="expandedCommandeId === cmd.id && cmd.ligne_commandes?.length > 0">
+              <td colspan="8">
+                <div class="p-3 bg-light border">
+                  <h6>Ligne de commande</h6>
+                  <table class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th>Produit</th>
+                        <th>Quantité</th>
+                        <th>Prix unitaire</th>
+                        <th>Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let ligne of cmd.ligne_commandes">
+                        <td>{{ ligne.product?.nom || 'Produit inconnu' }}</td>
+                        <td>{{ ligne.quantite }}</td>
+                        <td>{{ ligne.prix_unitaire | number: '1.2-2' }} XOF</td>
+                        <td>{{ (ligne.quantite * ligne.prix_unitaire) | number: '1.2-2' }} XOF</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </td>
+            </tr>
+            <tr *ngIf="expandedCommandeId === cmd.id && (!cmd.ligne_commandes || cmd.ligne_commandes.length === 0)">
+              <td colspan="8">
+                <div class="p-3 bg-light border">
+                  <p>Aucune ligne de commande pour cette commande.</p>
+                </div>
+              </td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Créer commande -->
+  <div *ngIf="mode === 'create'" class="card p-4 shadow-sm mt-4">
+    <h4 class="mb-3">Nouvelle commande</h4>
+    <form (ngSubmit)="createCommande()">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Client</label>
+          <input [(ngModel)]="newCommande.client" name="client" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Date</label>
+          <input [(ngModel)]="newCommande.date" name="date" type="date" class="form-control" required />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Statut</label>
+          <select [(ngModel)]="newCommande.statut" name="statut" class="form-select" required>
+            <option value="en_attente">En attente</option>
+            <option value="livrée">Livrée</option>
+            <option value="annulee">Annulée</option>
+            <option value="validee">Validée</option>
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Montant</label>
+          <input [(ngModel)]="newCommande.montant" name="montant" type="number" class="form-control" required min="0" step="0.01" />
+        </div>
+      </div>
+      <div class="mt-4 d-flex justify-content-end gap-2">
+        <button type="submit" class="btn btn-success" [disabled]="loading">Créer</button>
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Annuler</button>
+      </div>
+    </form>
+  </div>
+</div>

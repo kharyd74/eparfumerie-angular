@@ -1,0 +1,33 @@
+
+
+<section class="carousel-section py-2 mt-4">
+  <div class="container">
+  
+    <app-carousel></app-carousel>
+  </div>
+</section>
+
+<section class="products-section py-2">
+  <div class="container">
+    <app-produits></app-produits>
+  </div>
+</section>
+
+<section>
+  <app-trusted-partners></app-trusted-partners>
+</section>
+
+<section class="hero-section">
+  <div class="hero-content" [style.backgroundImage]="'url(' + banner.image + ')'" role="banner" aria-label="Bannière promotionnelle">
+    <div class="hero-overlay">
+      <div class="">
+        <h1 class="hero-title">{{ banner.title }}</h1>
+        <p class="hero-description">{{ banner.description }}</p>
+        <a [routerLink]="banner.ctaLink" class="btn btn-primary btn-lg hero-cta" 
+           [attr.aria-label]="banner.ctaText" role="button" tabindex="0" (keydown)="onCtaKeyDown($event)">
+          {{ banner.ctaText }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,166 @@
+<div class="container py-4">
+  <h1 class="mb-4 text-center">🧾 Gestion des Factures</h1>
+
+  <!-- Messages -->
+  <div *ngIf="error" class="alert alert-danger text-center">{{ error }}</div>
+  <div *ngIf="success" class="alert alert-success text-center">{{ success }}</div>
+
+  <!-- Filtres -->
+  <div class="card p-3 mb-4 shadow-sm">
+    <h5 class="mb-3">🔍 Filtres</h5>
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label">Commande ID</label>
+        <input type="text" class="form-control" [(ngModel)]="filters.commandeId" (input)="applyFilters()" placeholder="Ex: 123" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Statut</label>
+        <select class="form-select" [(ngModel)]="filters.statut" (change)="applyFilters()">
+          <option value="">Tous</option>
+          <option value="en_attente">En attente</option>
+          <option value="payée">Payée</option>
+          <option value="annulée">Annulée</option>
+        </select>
+      </div>
+      <div class="col-md-4 d-flex gap-2">
+        <button class="btn btn-outline-primary w-100" (click)="applyFilters()">Appliquer</button>
+        <button class="btn btn-outline-secondary w-100" (click)="filters = { commandeId: '', statut: '' }; applyFilters()">Réinitialiser</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boutons d'action -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <button class="btn btn-primary" (click)="startCreate()">➕ Nouvelle facture</button>
+    <div class="btn-group">
+      <button class="btn btn-success" (click)="exportToExcel()">📊 Exporter Excel</button>
+      <button class="btn btn-danger" (click)="exportToPDF()">📄 Exporter PDF</button>
+    </div>
+  </div>
+
+  <!-- Table des factures -->
+<div class="table-responsive">
+  <table class="table table-striped table-bordered align-middle" #tableFactures>
+    <thead class="table-light">
+      <tr>
+        <th>#</th>
+        <th>Commande ID</th>
+        <th>Date</th>
+        <th>Montant (€)</th>
+        <th>Adresse Livraison</th>
+        <th>Mode Paiement</th>
+        <th>Statut Commande</th>
+        <th>Paiement</th>
+        <th>Statut Facture</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <ng-container *ngFor="let f of filteredFactures">
+        <tr>
+          <td>{{ f.id }}</td>
+          <td>{{ f.commande_id }}</td>
+          <td>{{ f.date || f.created_at | date: 'shortDate' }}</td>
+          <td>{{ f.montant }}</td>
+          <td>{{ f.commande?.adresse_livraison || '—' }}</td>
+          <td>{{ f.commande?.mode_paiement || '—' }}</td>
+          <td>
+            <span class="badge"
+                  [ngClass]="{
+                    'bg-warning text-dark': f.commande?.statut === 'en attente',
+                    'bg-success': f.commande?.statut === 'validée',
+                    'bg-danger': f.commande?.statut === 'annulée'
+                  }">
+              {{ f.commande?.statut || '—' }}
+            </span>
+          </td>
+          <td>
+            <span class="badge"
+                  [ngClass]="{
+                    'bg-success': f.commande?.paiement_statut === 'payé',
+                    'bg-secondary': f.commande?.paiement_statut === 'non payé'
+                  }">
+              {{ f.commande?.paiement_statut || '—' }}
+            </span>
+          </td>
+          <td>
+            <span class="badge"
+                  [ngClass]="{
+                    'bg-warning text-dark': f.statut === 'en_attente',
+                    'bg-success': f.statut === 'payée',
+                    'bg-danger': f.statut === 'annulée'
+                  }">
+              {{ f.statut }}
+            </span>
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <button class="btn btn-outline-info" (click)="selectFacture(f)">✏️</button>
+              <button class="btn btn-outline-warning" (click)="printFacture(f)">🖨️</button>
+              <button class="btn btn-outline-danger" (click)="deleteFacture(f.id)">🗑️</button>
+            </div>
+          </td>
+        </tr>
+      </ng-container>
+    </tbody>
+  </table>
+</div>
+
+
+  <!-- Formulaire de création / édition -->
+  <div *ngIf="mode === 'create' || mode === 'edit'" class="card mt-5 shadow-sm">
+    <div class="card-header">
+      <h4 class="card-title">
+        {{ mode === 'create' ? '➕ Créer une Facture' : '✏️ Modifier la Facture #' + selectedFacture?.id }}
+      </h4>
+    </div>
+    <div class="card-body">
+      <form (ngSubmit)="mode === 'create' ? createFacture() : updateFacture()">
+        <div class="row g-3">
+          <!-- Commande ID -->
+          <div class="col-md-6">
+            <label class="form-label">Commande ID</label>
+            <input *ngIf="mode === 'create'" class="form-control" [(ngModel)]="newFacture.commande_id" name="commande_id_create" required />
+            <input *ngIf="mode === 'edit'" class="form-control" [(ngModel)]="selectedFacture.commande_id" name="commande_id_edit" required />
+          </div>
+
+          <!-- Date -->
+          <div class="col-md-6">
+            <label class="form-label">Date</label>
+            <input type="date" *ngIf="mode === 'create'" class="form-control" [(ngModel)]="newFacture.date" name="date_create" />
+            <input type="date" *ngIf="mode === 'edit'" class="form-control" [(ngModel)]="selectedFacture.date" name="date_edit" />
+          </div>
+
+          <!-- Montant -->
+          <div class="col-md-6">
+            <label class="form-label">Montant (€)</label>
+            <input type="number" *ngIf="mode === 'create'" class="form-control" [(ngModel)]="newFacture.montant" name="montant_create" required />
+            <input type="number" *ngIf="mode === 'edit'" class="form-control" [(ngModel)]="selectedFacture.montant" name="montant_edit" required />
+          </div>
+
+          <!-- Statut -->
+          <div class="col-md-6">
+            <label class="form-label">Statut</label>
+            <select *ngIf="mode === 'create'" class="form-select" [(ngModel)]="newFacture.statut" name="statut_create">
+              <option value="en_attente">En attente</option>
+              <option value="payée">Payée</option>
+              <option value="annulée">Annulée</option>
+            </select>
+            <select *ngIf="mode === 'edit'" class="form-select" [(ngModel)]="selectedFacture.statut" name="statut_edit">
+              <option value="en_attente">En attente</option>
+              <option value="payée">Payée</option>
+              <option value="annulée">Annulée</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end gap-2">
+          <button class="btn btn-success" type="submit" [disabled]="adding">
+            {{ mode === 'create' ? 'Créer' : 'Enregistrer' }}
+          </button>
+          <button class="btn btn-secondary" type="button" (click)="cancel()">Annuler</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

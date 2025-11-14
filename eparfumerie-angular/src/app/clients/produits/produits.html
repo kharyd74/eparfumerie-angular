@@ -1,0 +1,155 @@
+<div class="products-container">
+
+  <!-- Carrousel des produits en vedette -->
+  <div class="carousel-container" *ngIf="featuredProducts.length > 0">
+    <div id="featuredCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-indicators">
+        <button *ngFor="let product of featuredProducts; let i = index"
+                type="button"
+                [attr.data-bs-target]="'#featuredCarousel'"
+                [attr.data-bs-slide-to]="i"
+                [class.active]="i === 0"
+                [attr.aria-current]="i === 0 ? 'true' : null"
+                [attr.aria-label]="'Slide ' + (i + 1)">
+        </button>
+      </div>
+      <div class="carousel-inner">
+        <div *ngFor="let product of featuredProducts; let i = index"
+             class="carousel-item"
+             [class.active]="i === 0">
+          <img [src]="product.image"
+               class="d-block w-100"
+               [alt]="product.name"
+               style="object-fit: cover; height: 400px;">
+          <div class="carousel-caption d-none d-md-block">
+            <h5>{{ product.name }}</h5>
+            <p>{{ product.description | slice: 0:50 }}{{ product.description.length > 50 ? '...' : '' }}</p>
+            <a href="#" class="btn btn-light" (click)="goToProductDetails(product.id); $event.preventDefault()">Découvrir</a>
+          </div>
+        </div>
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#featuredCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Précédent</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#featuredCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Suivant</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- En-tête et filtres -->
+  <header class="products-header" role="banner">
+    <h1 class="products-title">Découvrez Nos Produits</h1>
+    <p class="products-subtitle">Une sélection soigneusement curatée pour vous</p>
+
+    <div class="d-flex flex-wrap align-content-center justify-content-between">
+      <!-- Filtres par catégorie -->
+      <nav class="category-filters" *ngIf="!loading && !error" role="navigation" aria-label="Filtres de catégories">
+        <button *ngFor="let category of categories"
+                type="button"
+                class="filter-btn"
+                [class.active]="selectedCategory === category"
+                (click)="filterByCategory(category)"
+                [attr.aria-pressed]="selectedCategory === category ? 'true' : 'false'">
+          {{ category }}
+        </button>
+      </nav>
+
+      <!-- Barre de recherche -->
+      <div class="search-bar mb-2">
+        <input type="text"
+               [(ngModel)]="searchTerm"
+               (input)="onSearch()"
+               placeholder="Rechercher un produit..."
+               aria-label="Recherche par mot-clé" class="form-control">
+      </div>
+    </div>
+  </header>
+
+  <!-- État de chargement -->
+  <div *ngIf="loading" class="loading-container" role="status" aria-live="polite">
+    <div class="spinner" aria-label="Chargement en cours"></div>
+  </div>
+
+  <!-- État d'erreur -->
+  <div *ngIf="error" class="error-container" role="alert">
+    <span class="error-icon" aria-hidden="true">⚠️</span>
+    <h2 class="error-title">Oups ! Une erreur s'est produite</h2>
+    <p class="error-message">{{ error }}</p>
+    <button class="retry-btn" (click)="retry()" aria-label="Réessayer">Réessayer</button>
+  </div>
+
+  <!-- Grille des produits -->
+  <div *ngIf="!loading && !error && paginatedProducts.length > 0">
+    <div class="products-grid" role="grid" aria-label="Liste des produits">
+      <article *ngFor="let product of paginatedProducts; trackBy: trackByProductId"
+               class="product-card"
+               role="gridcell">
+        <div class="product-image-wrapper"
+             (click)="goToProductDetails(product.id)"
+             tabindex="0"
+             (keydown)="onKeyDown($event, product.id)"
+             role="link"
+             [attr.aria-label]="'Voir les détails de ' + product.name">
+          <img [src]="getImageUrl(product.image)" [alt]="product.name" loading="lazy" class="product-image">
+          <span class="product-badge">{{ product.category }}</span>
+        </div>
+
+        <div class="product-content">
+          <span class="product-category">{{ product.category }}</span>
+          <h3 class="product-title"
+              (click)="goToProductDetails(product.id)"
+              tabindex="0"
+              (keydown)="onKeyDown($event, product.id)"
+              role="link">
+            {{ product.name }}
+          </h3>
+          <p class="product-description">
+            {{ product.description | slice: 0:100 }}{{ product.description.length > 100 ? '...' : '' }}
+          </p>
+
+          <span class="product-stock">Stock : {{ product.quantite_stock }}</span>
+
+          <div class="product-footer">
+            <span class="product-price">{{ product.price | number:'1.2-2' }} XOF</span>
+            
+            <button class="add-to-cart-btn"
+                    (click)="addToCart(product); $event.stopPropagation()"
+                    [attr.aria-label]="'Ajouter ' + product.name + ' au panier'">
+              🛒 Ajouter
+            </button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-container" *ngIf="totalPages > 1">
+      <button (click)="goToPage(currentPage - 1)"
+              [disabled]="currentPage === 1"
+              aria-label="Page précédente">◀</button>
+
+      <button *ngFor="let page of [].constructor(totalPages); let i = index"
+              (click)="goToPage(i + 1)"
+              [class.active]="currentPage === i + 1"
+              [attr.aria-label]="'Page ' + (i + 1)"
+              [attr.aria-current]="currentPage === i + 1 ? 'page' : null">
+        {{ i + 1 }}
+      </button>
+
+      <button (click)="goToPage(currentPage + 1)"
+              [disabled]="currentPage === totalPages"
+              aria-label="Page suivante">▶</button>
+    </div>
+  </div>
+
+  <!-- Aucun résultat -->
+  <div *ngIf="!loading && !error && paginatedProducts.length === 0" class="empty-state" role="status">
+    <span class="empty-icon">🛒</span>
+    <h2 class="empty-title">Aucun produit trouvé</h2>
+    <p class="empty-message">Essayez une autre catégorie ou un autre mot-clé</p>
+  </div>
+
+</div>

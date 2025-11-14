@@ -1,0 +1,37 @@
+<div class="categories-admin">
+  <h2>Gestion des catégories</h2>
+  <div *ngIf="error" class="error">{{ error }}</div>
+  <div *ngIf="loading">Chargement...</div>
+
+  <!-- Ajout d'une catégorie -->
+  <form (ngSubmit)="addCategory()" class="add-form">
+    <input type="text" [(ngModel)]="newCategory" name="libelle" placeholder="Nouvelle catégorie" required />
+    <button type="submit">Ajouter</button>
+  </form>
+
+  <!-- Liste des catégories -->
+  <table class="categories-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Libellé</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let cat of categories">
+        <td>{{ cat.id }}</td>
+        <td *ngIf="editCategoryId !== cat.id">{{ cat.libelle }}</td>
+        <td *ngIf="editCategoryId === cat.id">
+          <input type="text" [(ngModel)]="editCategoryLibelle" name="editLibelle{{cat.id}}" required />
+        </td>
+        <td>
+          <button *ngIf="editCategoryId !== cat.id" (click)="startEdit(cat)">Modifier</button>
+          <button *ngIf="editCategoryId === cat.id" (click)="updateCategory()">Valider</button>
+          <button *ngIf="editCategoryId === cat.id" (click)="cancelEdit()">Annuler</button>
+          <button (click)="deleteCategory(cat.id)" class="danger">Supprimer</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>

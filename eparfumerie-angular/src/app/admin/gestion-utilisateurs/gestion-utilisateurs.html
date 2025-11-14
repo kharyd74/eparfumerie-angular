@@ -1,0 +1,139 @@
+<div class="container py-4">
+  <h2 class="mb-4">Gestion des utilisateurs</h2>
+
+  <!-- Formulaire d'ajout -->
+  <div class="card mt-5">
+    <div class="card-body">
+      <h5 class="card-title">Ajouter un utilisateur</h5>
+       <form (ngSubmit)="addUser()">
+      <div class="row">
+
+       
+        <div class="mb-3 col-lg-4">
+          <label class="form-label">Nom</label>
+          <input type="text" class="form-control" [(ngModel)]="newUser.name" name="newName" required />
+        </div>
+
+        <div class="mb-3 col-lg-4">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" [(ngModel)]="newUser.email" name="newEmail" required />
+        </div>
+
+        <div class="mb-3 col-lg-4">
+          <label class="form-label">Mot de passe</label>
+          <input type="password" class="form-control" [(ngModel)]="newUser.password" name="newPassword" required />
+        </div>
+
+        <div class="mb-3 col-lg-4">
+          <label class="form-label">Confirmation mot de passe</label>
+          <input type="password" class="form-control" [(ngModel)]="newUser.password_confirmation" name="newPasswordConfirm" required />
+        </div>
+
+        <div class="mb-3 col-lg-4">
+          <label class="form-label">Rôle</label>
+          <select class="form-control" [(ngModel)]="newUser.role" name="newRole" required>
+            <option value="">Sélectionner un rôle</option>
+            <option value="client">Client</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary col-lg-4" [disabled]="adding">
+          {{ adding ? 'Ajout en cours...' : 'Ajouter' }}
+        </button>
+     
+
+      </div>
+
+       </form>
+
+    </div>
+  </div>
+
+
+  <hr>
+
+
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+  <div *ngIf="success" class="alert alert-success">{{ success }}</div>
+
+  <!-- Filtres -->
+  <div class="row mb-3">
+    <div class="col-md-4">
+      <input type="text" class="form-control" placeholder="Rechercher par nom" [(ngModel)]="filters.nom" (input)="applyFilters()" />
+    </div>
+    <div class="col-md-4">
+      <input type="text" class="form-control" placeholder="Rechercher par email" [(ngModel)]="filters.email" (input)="applyFilters()" />
+    </div>
+    <div class="col-md-4">
+      <select class="form-control" [(ngModel)]="filters.role" (change)="applyFilters()">
+        <option value="">Tous les rôles</option>
+        <option value="client">Client</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Tableau des utilisateurs -->
+  <div class="table-responsive" *ngIf="!loading">
+    <table class="table table-bordered table-striped">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Email</th>
+          <th>Rôle</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of utilisateurs">
+          <td>{{ user.name }}</td>
+          <td>{{ user.email }}</td>
+          <td>{{ user.role }}</td>
+          <td>
+            <button class="btn btn-sm btn-primary me-2" (click)="selectUser(user)">Modifier</button>
+            <button class="btn btn-sm btn-danger" (click)="deleteUser(user.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-3">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <!-- Formulaire d'édition -->
+  <div *ngIf="selectedUser" class="card mt-4">
+    <div class="card-body">
+      <h5 class="card-title">Modifier utilisateur</h5>
+      <form (ngSubmit)="updateUser()">
+        <div class="mb-3">
+          <label class="form-label">Nom</label>
+          <input type="text" class="form-control" [(ngModel)]="selectedUser.name" name="name" required />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" class="form-control" [(ngModel)]="selectedUser.email" name="email" required />
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Rôle</label>
+          <select class="form-control" [(ngModel)]="selectedUser.role" name="role" required>
+            <option value="client">Client</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-success me-2">Enregistrer</button>
+        <button type="button" class="btn btn-secondary" (click)="cancel()">Annuler</button>
+      </form>
+    </div>
+  </div>
+
+
+
+
+
+</div>

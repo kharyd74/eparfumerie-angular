@@ -1,0 +1,40 @@
+<div class="carousel-container">
+  <div id="ecommerceCarousel" class="carousel slide" data-bs-ride="carousel">
+    <div class="carousel-indicators">
+      <button *ngFor="let slide of slides; let i = index" 
+              type="button" 
+              [attr.data-bs-target]="'#ecommerceCarousel'" 
+              [attr.data-bs-slide-to]="i" 
+              [ngClass]="{'active': i === 0}" 
+              [attr.aria-current]="i === 0 ? 'true' : 'false'" 
+              [attr.aria-label]="'Slide ' + (i + 1)">
+      </button>
+    </div>
+    <div class="carousel-inner">
+      <div *ngFor="let slide of slides; let i = index" 
+           class="carousel-item" 
+           [ngClass]="{'active': i === 0}">
+        <img [src]="slide.image" 
+             class="d-block w-100" 
+             [attr.alt]="slide.alt" 
+             style="object-fit: cover; height: 500px;">
+        <div class="carousel-caption">
+          <h5>{{ slide.caption }}</h5>
+          <p>{{ slide.description }}</p>
+          <a href="#" class="btn">Shop Now</a>
+        </div>
+      </div>
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#ecommerceCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Précédent</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#ecommerceCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+      <span class="visually-hidden">Suivant</span>
+    </button>
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+</div>

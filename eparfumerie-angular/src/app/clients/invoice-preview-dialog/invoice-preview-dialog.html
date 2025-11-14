@@ -1,0 +1,12 @@
+<h2 mat-dialog-title class="fw-bold text-dark">Aperçu de la facture</h2>
+<mat-dialog-content class="invoice-preview-dialog">
+  <iframe [src]="pdfUrl" title="Aperçu de la facture" class="w-100"></iframe>
+</mat-dialog-content>
+<mat-dialog-actions class="d-flex justify-content-end gap-2">
+  <button mat-button (click)="onCancel()" class="btn btn-outline-secondary" aria-label="Annuler l'aperçu de la facture">
+    Annuler
+  </button>
+  <button mat-button (click)="onPrint()" class="btn btn-primary" aria-label="Imprimer ou télécharger la facture">
+    Imprimer/Télécharger
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,74 @@
+<div class="dashboard-container">
+  <h1 class="dashboard-title">Tableau de Bord</h1>
+  <p class="dashboard-subtitle">Statistiques des Ventes & Commandes - {{ today | date:'dd MMMM yyyy' }}</p>
+
+  <!-- Indicateurs clés -->
+  <div class="key-metrics">
+    <div class="metric-card">
+      <h3>Chiffre d'Affaires Total</h3>
+      <p class="metric-value">{{ totalRevenue | number:'1.0-0' }} XOF</p>
+    </div>
+  </div>
+
+  <!-- Graphiques -->
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>Ventes Mensuelles (7 derniers mois)</h3>
+      <canvas id="salesChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <h3>Commandes par Statut</h3>
+      <canvas id="ordersChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Tableaux -->
+  <div class="tables-row">
+    <div class="table-card">
+      <h3>Commandes Récentes</h3>
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Client</th>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Statut</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let order of recentOrders">
+            <td>{{ order.id }}</td>
+            <td>{{ order.client }}</td>
+            <td>{{ order.date | date:'dd/MM/yyyy' }}</td>
+            <td>{{ order.amount | number:'1.2-2' }} XOF</td>
+            <td>
+              <span [ngClass]="{
+                'status-pending': order.status === 'En attente',
+                'status-delivered': order.status === 'Livré',
+                'status-canceled': order.status === 'Annulé'
+              }">{{ order.status }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-card">
+      <h3>Top 5 Produits Vendus</h3>
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>Produit</th>
+            <th>Quantité Vendue</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let product of topSellingProducts">
+            <td>{{ product.name }}</td>
+            <td>{{ product.totalSold }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

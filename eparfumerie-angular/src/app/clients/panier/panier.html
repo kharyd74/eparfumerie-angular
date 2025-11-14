@@ -1,0 +1,252 @@
+<div class="container py-4">
+  <h1 class="display-5 fw-bold text-dark border-bottom border-primary pb-3 mb-4">Votre Compte</h1>
+
+  <!-- Tabs -->
+  <ul class="nav nav-tabs mb-4" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button
+        class="nav-link"
+        [ngClass]="{ 'active': activeTab === 'panier' }"
+        (click)="activeTab = 'panier'"
+        id="panier-tab"
+        data-bs-toggle="tab"
+        data-bs-target="#panier"
+        type="button"
+        role="tab"
+        aria-controls="panier"
+        [attr.aria-selected]="activeTab === 'panier' ? 'true' : 'false'"
+      >
+        Panier
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button
+        class="nav-link"
+        [ngClass]="{ 'active': activeTab === 'commandes' }"
+        (click)="activeTab = 'commandes'"
+        id="commandes-tab"
+        data-bs-toggle="tab"
+        data-bs-target="#commandes"
+        type="button"
+        role="tab"
+        aria-controls="commandes"
+        [attr.aria-selected]="activeTab === 'commandes' ? 'true' : 'false'"
+        [disabled]="!isLoggedIn"
+        title="Connectez-vous pour voir vos commandes"
+      >
+        Commandes
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+    <!-- Panier Tab -->
+    <div
+      class="tab-pane fade"
+      [ngClass]="{ 'show active': activeTab === 'panier' }"
+      id="panier"
+      role="tabpanel"
+      aria-labelledby="panier-tab"
+    >
+      <div *ngIf="isLoadingCart" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+      </div>
+      <div *ngIf="errorMessage" class="alert alert-danger text-center" role="alert">
+        {{ errorMessage }}
+      </div>
+      <div *ngIf="!isLoadingCart && produits.length === 0" class="card card-empty shadow-lg border-0">
+        <div class="card-body text-center py-5">
+          <p class="card-text text-muted fs-5">Votre panier est vide.</p>
+          <a routerLink="/produits" class="btn btn-outline-primary">Retour aux produits</a>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoadingCart && produits.length > 0">
+        <div class="row g-4">
+          <div *ngFor="let produit of produits; let i = index" class="col-12">
+            <div class="card card-product shadow-lg border-0 animate__animated" [ngClass]="getAnimationClass(i)">
+              <div class="row g-0 align-items-center">
+                <div class="col-4 col-md-2">
+                  <img [src]="getImageUrl(produit.image)" [alt]="produit.nom" class="img-fluid rounded-start" />
+                </div>
+                <div class="col-8 col-md-10">
+                  <div class="card-body">
+                    <h5 class="card-title fs-5 fw-bold text-dark">{{ produit.nom }}</h5>
+                    <p class="card-text text-muted">Catégorie: {{ produit.categorie }}</p>
+                    <p class="card-text text-primary fw-bold">
+                      Prix: {{ produit.prix | currency:'XOF':'symbol':'1.0-0' }}
+                    </p>
+                    <div class="d-flex align-items-center gap-2">
+                      <button
+                        (click)="changerQuantite(produit, -1)"
+                        class="btn btn-outline-secondary btn-sm"
+                        aria-label="Diminuer quantité"
+                      >
+                        -
+                      </button>
+                      <span class="fw-bold">{{ produit.quantite }}</span>
+                      <button
+                        (click)="changerQuantite(produit, 1)"
+                        class="btn btn-outline-secondary btn-sm"
+                        aria-label="Augmenter quantité"
+                      >
+                        +
+                      </button>
+                      <button
+                        (click)="removeFromCart(produit)"
+                        class="btn btn-outline-danger btn-sm ms-3"
+                        aria-label="Supprimer du panier"
+                      >
+                        Supprimer
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card card-summary shadow-lg border-0 mt-4">
+          <div class="card-body">
+            <div class="d-flex justify-content-end flex-column flex-md-row gap-3">
+              <div>
+                <p class="mb-1">
+                  <strong>Sous-total:</strong> {{ sousTotal() | currency:'XOF':'symbol':'1.0-0' }}
+                </p>
+                <p class="mb-1">
+                  <strong>Frais de livraison:</strong> {{ fraisLivraison | currency:'XOF':'symbol':'1.0-0' }}
+                </p>
+                <p class="fs-5 fw-bold text-primary">
+                  Total: {{ total() | currency:'XOF':'symbol':'1.0-0' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row justify-content-center mt-4">
+          <div class="col-md-4">
+            <label for="modePaiement" class="form-label fw-bold">Mode de paiement</label>
+            <select
+              [(ngModel)]="modePaiement"
+              id="modePaiement"
+              class="form-select"
+              aria-required="true"
+              required
+            >
+              <option value="" disabled selected>Sélectionner un mode</option>
+              <option value="livraison">Paiement à la livraison</option>
+              <option value="wave">Paiement en ligne (Wave Sénégal)</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="adresseLivraison" class="form-label fw-bold">Adresse de livraison</label>
+            <input
+              [(ngModel)]="adresseLivraison"
+              id="adresseLivraison"
+              class="form-control"
+              placeholder="Entrez votre adresse"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="text-end mt-4">
+          <button
+            (click)="validerCommande()"
+            class="btn btn-primary"
+            [disabled]="produits.length === 0 || !modePaiement || !adresseLivraison"
+            [attr.aria-disabled]="produits.length === 0 || !modePaiement || !adresseLivraison ? 'true' : 'false'"
+          >
+            Valider la commande
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Commandes Tab -->
+    <div
+      class="tab-pane fade"
+      [ngClass]="{ 'show active': activeTab === 'commandes' }"
+      id="commandes"
+      role="tabpanel"
+      aria-labelledby="commandes-tab"
+    >
+      <div *ngIf="isLoadingOrders" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Chargement...</span>
+        </div>
+      </div>
+      <div *ngIf="errorMessage" class="alert alert-danger text-center" role="alert">
+        {{ errorMessage }}
+      </div>
+      <div *ngIf="!isLoadingOrders && !isLoggedIn" class="card card-empty shadow-lg border-0">
+        <div class="card-body text-center py-5">
+          <p class="card-text text-muted fs-5">Vous devez être connecté pour voir vos commandes.</p>
+          <a routerLink="/login" class="btn btn-outline-primary">Se connecter</a>
+        </div>
+      </div>
+      <div *ngIf="!isLoadingOrders && isLoggedIn && commandes.length === 0" class="card card-empty shadow-lg border-0">
+        <div class="card-body text-center py-5">
+          <p class="card-text text-muted fs-5">Aucune commande trouvée.</p>
+        </div>
+      </div>
+
+      <div *ngIf="!isLoadingOrders && isLoggedIn && commandes.length > 0">
+        <h2 class="fs-4 fw-bold text-dark border-bottom border-primary pb-2 mb-4">Mes Commandes</h2>
+        <div class="row g-4">
+          <div *ngFor="let commande of commandes; let i = index" class="col-12">
+            <div class="card card-order shadow-lg border-0 animate__animated" [ngClass]="getAnimationClass(i)">
+              <div class="card-body">
+                <h3 class="card-title fs-5 fw-bold text-dark">Commande #{{ commande.id }}</h3>
+                <p class="card-text text-muted">
+                  <strong>Date:</strong> {{ commande.date }}
+                </p>
+                <p class="card-text text-muted">
+                  <strong>Statut:</strong> {{ commande.statut }}
+                </p>
+                <p class="card-text text-primary fw-bold">
+                  <strong>Total:</strong> {{ commande.total | currency:'XOF':'symbol':'1.0-0' }}
+                </p>
+                <div *ngIf="commande.produits && commande.produits.length > 0">
+                  <h4 class="fw-bold text-dark mt-3 mb-2">Produits</h4>
+                  <ul class="list-group list-group-flush">
+                    <li
+                      *ngFor="let produit of commande.produits"
+                      class="list-group-item d-flex justify-content-between"
+                    >
+                      <span>
+                        {{ produit.nom || produit.product_name || 'Produit inconnu' }} (x{{
+                          produit.quantite || produit.quantity
+                        }})
+                      </span>
+                      <span>{{ produit.prix_unitaire | currency:'XOF':'symbol':'1.0-0' }}</span>
+                    </li>
+                  </ul>
+                </div>
+                <div *ngIf="!commande.produits || commande.produits.length === 0" class="text-muted fst-italic">
+                  Aucun produit dans cette commande.
+                </div>
+                <button
+                  class="btn btn-outline-primary mt-3"
+                  (click)="printInvoice(commande)"
+                  [disabled]="!commande.id"
+                  [attr.aria-disabled]="!commande.id ? 'true' : 'false'"
+                >
+                  Imprimer la facture
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div aria-live="polite" class="visually-hidden">
+    {{ produits.length }} article(s) dans le panier.
+  </div>
+</div>

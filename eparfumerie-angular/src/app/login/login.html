@@ -1,0 +1,63 @@
+<div class="login-admin">
+  <h2 *ngIf="!isRegister">Connexion</h2>
+  <h2 *ngIf="isRegister">Créer un compte</h2>
+
+  <form *ngIf="!isRegister" (ngSubmit)="login()" class="login-form">
+    <input 
+      type="email" 
+      [(ngModel)]="email" 
+      name="email" 
+      placeholder="Email" 
+      required 
+    />
+    <input 
+      type="password" 
+      [(ngModel)]="password" 
+      name="password" 
+      placeholder="Mot de passe" 
+      required 
+    />
+    <button type="submit" [disabled]="loading">Se connecter</button>
+    <div *ngIf="error" class="error">{{ error }}</div>
+  </form>
+
+  <form *ngIf="isRegister" (ngSubmit)="register()" class="login-form">
+    <input 
+      type="text" 
+      [(ngModel)]="name" 
+      name="name" 
+      placeholder="Nom complet" 
+      required 
+    />
+    <input 
+      type="email" 
+      [(ngModel)]="email" 
+      name="email" 
+      placeholder="Email" 
+      required 
+    />
+    <input 
+      type="password" 
+      [(ngModel)]="password" 
+      name="password" 
+      placeholder="Mot de passe" 
+      required 
+    />
+    <input 
+      type="password" 
+      [(ngModel)]="passwordConfirmation" 
+      name="password_confirmation" 
+      placeholder="Confirmer le mot de passe" 
+      required 
+    />
+    <button type="submit" [disabled]="loading">Créer mon compte</button>
+    <div *ngIf="error" class="error">{{ error }}</div>
+    <div *ngIf="registerSuccess" class="success">Inscription réussie ! Vous pouvez vous connecter.</div>
+  </form>
+
+  <div *ngIf="loading" class="loading">{{ isRegister ? 'Inscription...' : 'Connexion...' }}</div>
+
+  <button type="button" (click)="switchMode()" class="switch-btn no-hover">
+    {{ isRegister ? 'Déjà un compte ? Se connecter' : "Pas de compte ? S’inscrire" }}
+  </button>
+</div>

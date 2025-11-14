@@ -1,0 +1,220 @@
+@use 'sass:color';
+
+:host {
+  display: block;
+  font-family: 'Inter', sans-serif;
+}
+
+.product-details-container {
+  background: #f9fafb;
+
+  @media (prefers-color-scheme: dark) {
+    background: #1f2937;
+  }
+}
+
+.product-details-card {
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+
+  @media (prefers-color-scheme: dark) {
+    background: #2d3748;
+  }
+}
+
+.product-image-section {
+  position: relative;
+  overflow: hidden;
+
+  .product-image {
+    transition: transform 0.3s ease;
+    cursor: pointer;
+
+    &:hover {
+      transform: scale(1.05);
+    }
+  }
+
+  .category-badge {
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+  }
+
+  .zoom-indicator {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.8rem;
+    opacity: 0.9;
+  }
+}
+
+.product-info-section {
+  padding: 2rem;
+
+  .product-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1a1a1a;
+
+    @media (prefers-color-scheme: dark) {
+      color: #e5e7eb;
+    }
+  }
+
+  .meta-item {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+  }
+
+  .meta-label {
+    font-size: 1rem;
+    color: #6b7280;
+  }
+
+  .meta-value {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a1a1a;
+
+    @media (prefers-color-scheme: dark) {
+      color: #e5e7eb;
+    }
+  }
+
+  .price {
+    color: #ff6b6b;
+  }
+
+  .description-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1a1a1a;
+
+    @media (prefers-color-scheme: dark) {
+      color: #e5e7eb;
+    }
+  }
+
+  .description-text {
+    font-size: 1rem;
+    color: #4b5563;
+
+    @media (prefers-color-scheme: dark) {
+      color: #d1d5db;
+    }
+  }
+
+  .btn-primary {
+    background: linear-gradient(45deg, #ff6b6b, #ff8e53);
+    border: none;
+    font-weight: 600;
+    transition: transform 0.3s ease, background 0.3s ease;
+
+    &:hover {
+      background: linear-gradient(45deg, color.adjust(#ff6b6b, $lightness: -10%), color.adjust(#ff8e53, $lightness: -10%));
+      transform: scale(1.05);
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.3);
+    }
+  }
+
+  .btn-outline-secondary {
+    border-color: #6b7280;
+    color: #6b7280;
+
+    &:hover {
+      background: #f3f4f6;
+      color: #1a1a1a;
+
+      @media (prefers-color-scheme: dark) {
+        background: #4b5563;
+        color: #e5e7eb;
+      }
+    }
+  }
+}
+
+.loading-details {
+  .spinner-border {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .loading-text {
+    font-size: 1.1rem;
+    color: #1a1a1a;
+
+    @media (prefers-color-scheme: dark) {
+      color: #e5e7eb;
+    }
+  }
+}
+
+.error-container {
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+  @media (prefers-color-scheme: dark) {
+    background: #2d3748;
+  }
+
+  .error-icon {
+    font-size: 2rem;
+  }
+
+  .error-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1a1a1a;
+
+    @media (prefers-color-scheme: dark) {
+      color: #e5e7eb;
+    }
+  }
+
+  .error-message {
+    font-size: 1rem;
+    color: #6b7280;
+  }
+}
+
+@media (max-width: 768px) {
+  .product-details-card {
+    flex-direction: column;
+  }
+
+  .product-info-section {
+    padding: 1.5rem;
+
+    .product-title {
+      font-size: 2rem;
+    }
+
+    .description-title {
+      font-size: 1.25rem;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .product-details-container {
+    padding: 1rem;
+  }
+
+  .product-info-section {
+    padding: 1rem;
+
+    .product-title {
+      font-size: 1.75rem;
+    }
+
+    .meta-value {
+      font-size: 1rem;
+    }
+  }
+}

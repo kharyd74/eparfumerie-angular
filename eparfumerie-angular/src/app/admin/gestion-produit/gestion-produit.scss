@@ -1,0 +1,10 @@
+/* Ajoute ce style si tu veux une transition douce sur les champs */
+input.form-control,
+select.form-select {
+  transition: all 0.2s ease-in-out;
+}
+
+.table td,
+.table th {
+  vertical-align: middle !important;
+}

@@ -1,0 +1,44 @@
+<section class="trusted-partners-section">
+  <div class="container">
+    <h2 class="section-title">
+      Ils nous font confiance
+    </h2>
+    <div class="swiper-container-wrapper">
+      <ng-container *ngIf="isBrowser">
+        <swiper-container
+          #swiper
+          class="mySwiper"
+          [attr.slides-per-view]="partners.length"
+          space-between="20"
+          loop="true"
+          navigation="true"
+          pagination="true"
+          autoplay-delay="3000"
+        >
+          <swiper-slide *ngFor="let partner of partners; let i = index">
+            <div class="partner-card me-5">
+              <img
+                [src]="partner.logo"
+                [alt]="partner.name || 'Partenaire'"
+                class="partner-logo"
+              />
+              <div class="partner-name">{{ partner.name }}</div>
+            </div>
+          </swiper-slide>
+        </swiper-container>
+      </ng-container>
+      <ng-container *ngIf="!isBrowser">
+        <div class="fallback-container">
+          <div *ngFor="let partner of partners" class="partner-card">
+            <img
+              [src]="partner.logo"
+              [alt]="partner.name || 'Partenaire'"
+              class="partner-logo"
+            />
+            <div class="partner-name">{{ partner.name }}</div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</section>

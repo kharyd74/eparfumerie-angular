@@ -1,0 +1,58 @@
+@use 'sass:color';
+
+footer {
+  font-family: 'Inter', sans-serif;
+  background: #1f2937;
+
+  .hover-text-primary {
+    transition: color 0.3s ease;
+    &:hover {
+      color: #ff6b6b; // Matches hero-cta gradient start
+    }
+  }
+
+  h5 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  ul li {
+    margin-bottom: 0.5rem;
+    color: #e5e7eb;
+  }
+
+  .bi {
+    margin-right: 0.5rem;
+    color: #e5e7eb;
+  }
+
+  .d-flex a {
+    transition: transform 0.3s ease;
+    &:hover {
+      transform: scale(1.2);
+      color: #ff6b6b;
+    }
+  }
+
+  .border-top {
+    border-color: #4b5563 !important;
+  }
+
+  p {
+    color: #e5e7eb;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 768px) {
+  footer {
+    .col-md-4 {
+      text-align: center;
+    }
+
+    .d-flex {
+      justify-content: center;
+    }
+  }
+}

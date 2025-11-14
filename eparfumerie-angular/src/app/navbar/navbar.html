@@ -1,0 +1,90 @@
+<!-- Barre promo -->
+<div class="promo-bar text-white text-center py-2 px-4 d-flex justify-content-between align-items-center sticky-top">
+  <span class="promo-left text-com">Faites vos achats en toute sécurité !</span>
+  <span class="promo-right d-flex align-items-center gap-2">
+    <span class="promo-phone-icon">📞</span>
+    <span>Appelez pour commander</span>
+    <span class="promo-phone-number fw-bold">+221 77 747 16 16</span>
+  </span>
+</div>
+
+<!-- Barre principale -->
+<header class="main-header bg-white shadow sticky-top mt-2">
+  <div class="container-xl px-4 py-3">
+    <div class="d-flex flex-column flex-md-row align-items-center justify-content-between">
+
+      <!-- Logo -->
+      <a class="logo navbar-brand text-primary fw-bold fs-3" routerLink="/">
+        <img src="/logo-parfumerie.jpg" alt="Jardin de la Parfumerie" width="55" height="55" class="rounded-circle me-2">
+      </a>
+
+      <!-- Barre de recherche + menu burger -->
+      <div class="d-flex align-items-center w-100 w-md-auto gap-3" style="margin-left: 50px;">
+        <form class="search-bar flex-grow-1 w-100 w-md-50" (submit)="$event.preventDefault()">
+          <div class="input-group me-6 m-3">
+            <input type="text" class="form-control border-end-0"
+              placeholder="Cherchez un produit, une marque ou une catégorie" aria-label="Search" />
+            <button type="submit" class="btn btn-outline-secondary">
+              🔍
+              <span class="visually-hidden">Rechercher</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Toggler mobile -->
+        <button class="navbar-toggler d-md-none" type="button" (click)="toggleMenu()">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+      </div>
+
+      <!-- Liens du menu -->
+      <nav class="header-links navbar-nav d-flex flex-column flex-md-row gap-3 mt-3 mt-md-0 w-100 w-md-auto"
+        [ngClass]="{'d-none': !isMenuOpen && screenWidth < 768, 'd-md-flex': true}" style="margin-left: 150px;">
+
+        <!-- Admin uniquement -->
+        <ng-container *ngIf="isAdmin">
+          <!-- <a class="nav-link text-danger fw-semibold" routerLink="/admin/accueilA">Admin Dashboard</a> -->
+          <a class="nav-link text-danger" routerLink="/admin/dashboard">Dashboard</a>
+          <a class="nav-link text-danger" routerLink="/admin/produits">Produits</a>
+          <a class="nav-link text-danger" routerLink="/admin/commandes">Commandes</a>
+          <a class="nav-link text-danger" routerLink="/admin/factures">Factures</a>
+          <a class="nav-link text-danger" routerLink="/admin/utilisateurs">Utilisateurs</a>
+        </ng-container>
+
+
+
+
+        <!-- Connexion / Déconnexion -->
+        <ng-container *ngIf="isLoggedIn; else guestLinks">
+          <span class="nav-link text-muted">{{ userEmail }}</span>
+          <a class="nav-link text-secondary" (click)="logout()">Déconnexion</a>
+        </ng-container>
+
+        <ng-template #guestLinks>
+          <a class="nav-link text-secondary" routerLink="/login">Se connecter</a>
+        </ng-template>
+
+
+        <!-- Icône panier -->
+        <a class="nav-link position-relative text-secondary d-flex align-items-center gap-1" [routerLink]="['/panier']">
+          🛒
+          <span>Panier</span>
+          <span *ngIf="cartItemCount > 0"
+            class="cart-badge position-absolute top-0 end-0 bg-primary text-white rounded-circle px-2 small">
+            {{ cartItemCount }}
+          </span>
+        </a>
+
+
+        <a class="nav-link text-secondary" routerLink="/profil">
+          <i class="bi bi-person-square"></i> Profil
+        </a>
+
+
+
+
+
+      </nav>
+    </div>
+  </div>
+</header>

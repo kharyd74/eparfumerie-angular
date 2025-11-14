@@ -1,0 +1,147 @@
+/* Bootstrap is included via CDN or local installation, so we only add custom styles and animations */
+
+/* Promo Bar */
+.promo-bar {
+  background: linear-gradient(to right, #4b0082, #800080);
+  animation: slideIn 1s ease-out;
+}
+
+/* Slide-in animation for promo bar */
+@keyframes slideIn {
+  from {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Logo */
+.logo {
+  transition: transform 0.3s ease;
+}
+
+.logo:hover {
+  transform: scale(1.05);
+}
+
+/* Search Bar */
+.search-bar .form-control {
+  transition: all 0.3s ease;
+}
+
+.search-bar .input-group:focus-within .form-control,
+.search-bar .input-group:focus-within .btn {
+  box-shadow: 0 0 0 0.2rem rgba(75, 0, 130, 0.25);
+}
+
+/* Animation for search bar on load */
+.search-bar {
+  animation: zoomIn 1s ease-out 0.7s both;
+}
+
+@keyframes zoomIn {
+  from {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Navigation Links */
+.header-link {
+  transition: all 0.3s ease;
+  animation: fadeIn 0.8s ease-out forwards;
+}
+
+.header-link:nth-child(1) { animation-delay: 1s; }
+.header-link:nth-child(2) { animation-delay: 1.2s; }
+.header-link:nth-child(3) { animation-delay: 1.4s; }
+
+@keyframes fadeIn {
+  from {
+    transform: translateY(20px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.header-link:hover {
+  background-color: #f8f9fa;
+  color: #4b0082 !important;
+  border-radius: 0.375rem;
+}
+
+/* Cart Badge */
+.cart-badge {
+  width: 1.25rem;
+  height: 1.25rem;
+  font-size: 0.75rem;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.2);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+  .promo-left, .promo-right {
+    font-size: 0.875rem;
+  }
+
+  .search-bar {
+    max-width: 100%;
+  }
+
+  .header-links {
+    text-align: center;
+  }
+}
+
+/* Visually hidden (Bootstrap equivalent of sr-only) */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.text-com{
+  animation: anim 2s infinite alternate;
+}
+
+@keyframes anim{
+  20%{
+    color: red;
+  }
+  60%{
+    color: blue;
+  }
+  80%{
+      color: orange;
+  }
+}

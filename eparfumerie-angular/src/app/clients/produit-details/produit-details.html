@@ -1,0 +1,121 @@
+<div class="container py-5 product-details-container" id="product-details" [@fadeIn]="product ? 'in' : 'void'">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading-details text-center py-5" role="status" aria-live="polite">
+    <div class="d-flex justify-content-center align-items-center min-vh-25">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Chargement en cours...</span>
+      </div>
+      <p class="ms-3 loading-text">Chargement des détails du produit...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error" class="error-container text-center py-5" role="alert" [@fadeIn]>
+    <span class="text-danger error-icon" aria-hidden="true">⚠️</span>
+    <h2 class="h5 error-title">Produit introuvable</h2>
+    <p class="text-muted error-message">{{ error }}</p>
+    <a [routerLink]="['/produits']" class="btn btn-primary" [attr.aria-label]="'Retour aux produits'">Retour aux produits</a>
+  </div>
+
+  <!-- Product Details -->
+  <div *ngIf="product" class="card product-details-card shadow-sm border-0">
+    <!-- Navigation Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+          <a [routerLink]="['/produits']" aria-label="Retour à la liste des produits">Produits</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+      </ol>
+    </nav>
+
+    <div class="row g-0">
+      <!-- Product Image Section -->
+      <div class="col-md-6">
+        <div class="position-relative product-image-section">
+          <img [src]="getImageUrl(product.image)" [alt]="product.name" class="img-fluid rounded product-image"
+               [@zoomImage]="isZoomed ? 'zoomed' : 'normal'" (click)="toggleZoom()"
+               data-bs-toggle="modal" data-bs-target="#imageModal" role="button" tabindex="0"
+               (keydown)="toggleZoomKeydown($event)">
+          <span class="badge bg-primary position-absolute top-0 start-0 m-2 category-badge">{{ product.category }}</span>
+          <span class="badge bg-dark text-white position-absolute bottom-0 end-0 m-2 zoom-indicator">🔍 Cliquez pour zoomer</span>
+        </div>
+      </div>
+
+      <!-- Product Info Section -->
+      <div class="col-md-6">
+        <div class="card-body product-info-section">
+          <h1 class="card-title product-title">{{ product.name }}</h1>
+          <div class="product-meta mb-4">
+            <div class="meta-item">
+              <span class="text-muted meta-label">Prix</span>
+              <span class="meta-value price">{{ product.price | currency:'XOF':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="meta-item">
+              <span class="text-muted meta-label">Catégorie</span>
+              <span class="meta-value category">{{ product.category }}</span>
+            </div>
+          </div>
+          <div class="product-description mb-4">
+            <h2 class="h5 description-title">Description</h2>
+            <p class="card-text description-text">{{ product.description }}</p>
+          </div>
+          <div class="product-actions">
+            <button class="btn btn-primary w-100 mb-3" (click)="addToCart(product)" [attr.aria-label]="'Ajouter ' + product.name + ' au panier'">
+              <svg class="bi me-2" width="1em" height="1em" fill="currentColor">
+                <use xlink:href="#cart-icon"/>
+              </svg>
+              Ajouter au panier
+            </button>
+            <button class="btn btn-outline-secondary w-100" (click)="goBack()" (keydown)="onKeyDown($event)" [attr.aria-label]="'Retour aux produits'">
+              Retour
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Similar Products Section -->
+  <div *ngIf="product && similarProducts.length > 0" class="similar-products-section py-5">
+    <h2 class="section-title text-center mb-4">Produits Similaires</h2>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+      <div *ngFor="let similarProduct of similarProducts; trackBy: trackByProductId" class="col">
+        <article class="similar-product-card card h-100 shadow-sm border-0" (click)="goToProductDetails(similarProduct.id)"
+                 (keydown)="onProductKeyDown($event, similarProduct.id)" role="button" tabindex="0"
+                 [attr.aria-label]="'Voir détails de ' + similarProduct.name">
+          <img [src]="similarProduct.image" [alt]="similarProduct.name" class="card-img-top">
+          <div class="card-body">
+            <h3 class="card-title h5">{{ similarProduct.name }}</h3>
+            <p class="card-text price">{{ similarProduct.price | currency:'XOF':'symbol':'1.2-2' }}</p>
+            <button class="btn btn-primary w-100" (click)="addToCart(similarProduct); $event.stopPropagation()"
+                    [attr.aria-label]="'Ajouter ' + similarProduct.name + ' au panier'">
+              <svg class="bi me-2" width="1em" height="1em" fill="currentColor">
+                <use xlink:href="#cart-icon"/>
+              </svg>
+              Ajouter au panier
+            </button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Modal for Zoom -->
+  <div class="modal fade" id="imageModal" tabindex="-1" aria-labelledby="imageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-body">
+          <img [src]="product?.image" [alt]="product?.name + ' Zoom'" class="img-fluid">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SVG Icons -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="cart-icon" viewBox="0 0 24 24">
+    <path d="M7 18c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm10 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-9.8-3.2l1.2.8h7.6c.7 0 1.2-.6 1.2-1.3l-1-6.3H6.3l-.8-4H3v2h1.6l2.2 11.1c.2.8.9 1.4 1.7 1.4h8.2v-2H8.2z"/>
+  </symbol>
+</svg>

@@ -1,0 +1,47 @@
+.invoice-preview-dialog {
+  .mat-dialog-content {
+    max-height: 70vh;
+    overflow: auto;
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 1rem;
+
+    @media (prefers-color-scheme: dark) {
+      background: #2d3748;
+    }
+  }
+
+  iframe {
+    width: 100%;
+    height: 60vh;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+
+    @media (prefers-color-scheme: dark) {
+      border-color: #4b5563;
+    }
+  }
+
+  .mat-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .invoice-preview-dialog {
+    iframe {
+      height: 50vh;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .invoice-preview-dialog {
+    iframe {
+      height: 40vh;
+    }
+  }
+}

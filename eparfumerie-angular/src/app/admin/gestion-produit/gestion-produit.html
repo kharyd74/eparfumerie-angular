@@ -1,0 +1,139 @@
+<div class="container-fluid py-4 bg-light min-vh-100">
+  <div class="container">
+    <h2 class="mb-4 fw-bold text-primary">📦 Gestion des Produits</h2>
+
+    <!-- Alertes -->
+    <div *ngIf="error" class="alert alert-danger animate__animated animate__fadeIn mb-3">
+      {{ error }}
+    </div>
+    <div *ngIf="loading" class="text-center mb-4">
+      <div class="spinner-border text-primary" role="status"></div>
+      <span class="ms-2 text-secondary">Chargement...</span>
+    </div>
+
+    <!-- Filtres et Export -->
+    <div class="row g-3 align-items-center mb-4">
+      <div class="col-md-4">
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (input)="filterProduits()"
+          class="form-control"
+          placeholder="🔍 Rechercher un produit..."
+        />
+      </div>
+      <div class="col-md-4">
+        <select
+          class="form-select"
+          [(ngModel)]="selectedCategory"
+          (change)="filterProduits()"
+        >
+          <option value="">Toutes les catégories</option>
+          <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.libelle }}</option>
+        </select>
+      </div>
+      <div class="col-md-4 text-end">
+        <button class="btn btn-success me-2" (click)="exportToExcel()">
+          📊 Excel
+        </button>
+        <button class="btn btn-primary" (click)="exportToPDF()">
+          🧾 PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- Formulaire ajout -->
+    <form (ngSubmit)="addProduit()" enctype="multipart/form-data" class="card p-4 mb-4 shadow-sm">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <input type="text" class="form-control" [(ngModel)]="newProduit.nom" name="nom" placeholder="Nom du produit" required>
+        </div>
+        <div class="col-md-4">
+          <input type="text" class="form-control" [(ngModel)]="newProduit.description" name="description" placeholder="Description">
+        </div>
+        <div class="col-md-4">
+          <input type="number" class="form-control" [(ngModel)]="newProduit.prix" name="prix" placeholder="Prix (XOF)" required min="0">
+        </div>
+        <div class="col-md-4">
+          <input type="number" class="form-control" [(ngModel)]="newProduit.quantite_stock" name="quantite_stock" placeholder="Quantité en stock" required min="0">
+        </div>
+        <div class="col-md-4">
+          <select class="form-select" [(ngModel)]="newProduit.categorie_id" name="categorie_id" required>
+            <option value="">Sélectionner une catégorie</option>
+            <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.libelle }}</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <input type="file" class="form-control" (change)="onFileChange($event)" accept="image/*">
+        </div>
+      </div>
+      <div class="text-end mt-3">
+        <button type="submit" class="btn btn-primary">
+          ➕ Ajouter le produit
+        </button>
+      </div>
+    </form>
+
+    <!-- Liste des produits -->
+    <div class="table-responsive shadow-sm">
+      <table class="table table-hover align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Image</th>
+            <th>Nom</th>
+            <th>Catégorie</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let produit of filteredProduits">
+            <td>
+              <img [src]="produit.image ? getImageUrl(produit.image) : 'https://via.placeholder.com/60'" class="img-thumbnail" style="width: 60px; height: 60px;">
+            </td>
+
+            <!-- Nom -->
+            <td *ngIf="editId !== produit.id">{{ produit.nom }}</td>
+            <td *ngIf="editId === produit.id">
+              <input type="text" class="form-control" [(ngModel)]="editProduit.nom" name="editNom{{produit.id}}" required>
+            </td>
+
+            <!-- Catégorie -->
+            <td *ngIf="editId !== produit.id">{{ produit.category?.libelle || '-' }}</td>
+            <td *ngIf="editId === produit.id">
+              <select class="form-select" [(ngModel)]="editProduit.categorie_id" name="editCategorie{{produit.id}}">
+                <option *ngFor="let cat of categories" [value]="cat.id">{{ cat.libelle }}</option>
+              </select>
+            </td>
+
+            <!-- Prix -->
+            <td *ngIf="editId !== produit.id">{{ produit.prix | number:'1.0-0' }} XOF</td>
+            <td *ngIf="editId === produit.id">
+              <input type="number" class="form-control" [(ngModel)]="editProduit.prix" name="editPrix{{produit.id}}" min="0">
+            </td>
+
+            <!-- Stock -->
+            <td *ngIf="editId !== produit.id">{{ produit.quantite_stock }}</td>
+            <td *ngIf="editId === produit.id">
+              <input type="number" class="form-control" [(ngModel)]="editProduit.quantite_stock" name="editStock{{produit.id}}" min="0">
+            </td>
+
+            <!-- Actions -->
+            <td class="text-end">
+              <div class="btn-group btn-group-sm" role="group">
+                <button *ngIf="editId !== produit.id" class="btn btn-warning" (click)="startEdit(produit)">✏️</button>
+                <button *ngIf="editId === produit.id" class="btn btn-success" (click)="updateProduit()">✔️</button>
+                <button *ngIf="editId === produit.id" class="btn btn-secondary" (click)="cancelEdit()">↩️</button>
+                <button class="btn btn-danger" (click)="deleteProduit(produit.id)">🗑️</button>
+              </div>
+              <div *ngIf="editId === produit.id" class="mt-2">
+                <input type="file" (change)="onEditFileChange($event)" accept="image/*" class="form-control form-control-sm">
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
